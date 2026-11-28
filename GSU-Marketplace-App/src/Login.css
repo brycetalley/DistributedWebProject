@@ -1,0 +1,102 @@
+body {
+    margin: 0;
+}
+.LoginLogo1{
+    margin-left: 20px;
+    margin-top: 10px;
+    width: 30px;
+}
+.EagleMarkTitle1{
+    width:120px;
+ margin-left: 5px;
+}
+.LoginLeftUIBackground{
+    display: inline-block;
+    vertical-align: top;
+    background-color: #031838;
+    width: 50%;
+    min-height: 100vh;
+}
+
+.LoginLeftDivider{
+    
+    margin-top: 180px;
+    margin-left: 60px;
+}
+
+.LoginLogo2{
+    display: block;
+    margin-left: 25px;
+}
+
+.EagleMarkTitle2{
+    margin-left: 20px;
+}
+
+.Heading1{
+    Font: DM Sans;
+    Size: 15px;
+    Color: #FFF7F2;
+    opacity: 90%;
+    margin-left: 30px;
+}
+
+.HailSouthern{
+    Font: DM Sans;
+    bold: 700;
+    color: gold;
+    size: 10px;
+    letter-spacing: 2.4px;
+    margin-left: 30px;
+}
+
+.Footer{
+    display: flex;
+    gap: 32px; 
+    font-size: 20px;
+    color: #FAF8F5;
+    opacity: 80%;
+    margin-left: 160px;
+    margin-top: 210px;
+}
+
+.LoginRightUi{
+    display: inline-block;
+    vertical-align: top;
+    background: #FAF7F0;
+    width:50%;
+    min-height: 100vh;
+}
+
+.LoginWrapper{
+    background-color: #FFFFFF;
+    border: #E1DACE;
+    width: 450px;
+    margin-left: 120px;
+    margin-top: 200px;
+    height: 400px;
+    border-radius: 20px;
+    display: flex;
+
+}
+
+.Log_in{
+    Font: Outfit;
+    size: 24px;
+    color: #05152E;
+    bold: 800;
+    margin-left: 60px;
+    margin-top: 40px;
+}
+
+.emailtext{
+    font-family: "DM Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: #57616F;
+    margin: 0;
+}
+
+.Log_in h2{
+    margin-bottom: 0;
+}
