@@ -1,5 +1,5 @@
 body {
-    margin: 0;
+    margin: 0 0 28px;
 }
 .LoginLogo1{
     margin-left: 20px;
@@ -100,3 +100,118 @@ body {
 .Log_in h2{
     margin-bottom: 0;
 }
+
+.Log_in h6{
+    margin: 0 0 4px;
+}
+
+.Log_in h6:first-of-type{
+    margin-top: 48px;
+}
+
+.Email_field{
+display: block;
+width: 100%;
+border: 0;
+outline: 0;
+background: transparent;
+font-size: 16px;
+color: #05152E;
+}
+
+.Password_field{
+display: block;
+width: 100%;
+border: 0;
+outline: 0;
+background: transparent;
+font-size: 16px;
+color: #05152E;
+}
+
+.Email_field::placeholder,
+.Password_field::placeholder{
+    font-size: 12px;
+}
+
+.InputField{
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 280px;
+    height: 30px;
+    margin-bottom: 4px;
+    padding: 0 14px;
+    border: 1px solid #E1DACE;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
+
+.InputField:focus-within{
+    border-color: #031838;
+}
+
+.InputIcon{
+    width: 22px;
+    height: 22px;
+    margin-right: 12px;
+    object-fit: contain;
+}
+
+.PasswordField{
+    margin-bottom: 0;
+}
+
+.RevealButton{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.RevealButton img{
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.Log_in .Fgot_password{
+    width: 280px;
+    margin: 8px 0 0;
+    text-align: right;
+}
+
+.Button_Layout{
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.Login_button{
+height: 40px;
+border-radius: 20px;
+Background: #031838;
+color: #FBFAF7;
+Font: DM-Sans;
+font-size: 14px;
+font-size: 14px;
+
+}
+
+.Geust_button{
+height: 40px;
+border-radius: 20px;
+Background: #DFB251;
+Font: DM Sans;
+color: #021129;
+font-size: 14px;
+weight: 600;
+}
+
