@@ -187,6 +187,14 @@ color: #05152E;
     text-align: right;
 }
 
+.LoginError{
+    width: 280px;
+    margin: 6px 0 0;
+    color: #B42318;
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+}
+
 .Button_Layout{
     margin-top: 15px;
     display: flex;
