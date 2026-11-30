@@ -206,13 +206,6 @@ function SellPage({ onLogin, onNavigate }) {
                   <span className="listing-emoji" aria-hidden="true">
                     {listing.art}
                   </span>
-                  <button
-                    className="favorite-button"
-                    type="button"
-                    aria-label={`Save ${listing.title} to favorites`}
-                  >
-                    ♡
-                  </button>
                 </div>
                 <div className="listing-details">
                   <p className="listing-category">{listing.category}</p>

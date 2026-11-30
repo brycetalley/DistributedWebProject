@@ -47,7 +47,6 @@ const reviews = [
 function ChatsReviews({ onNavigate, onLogin }) {
   const [messages, setMessages] = useState(initialMessages);
   const [draft, setDraft] = useState("");
-  const [offerStatus, setOfferStatus] = useState("pending");
 
   const handleSend = (event) => {
     event.preventDefault();
@@ -67,10 +66,6 @@ function ChatsReviews({ onNavigate, onLogin }) {
       },
     ]);
     setDraft("");
-
-    if (offerStatus === "countering") {
-      setOfferStatus("countered");
-    }
   };
 
   return (
@@ -172,55 +167,6 @@ function ChatsReviews({ onNavigate, onLogin }) {
                 </article>
               ))}
 
-              <article className="offer-card">
-                <div className="offer-heading">
-                  <span className="offer-icon" aria-hidden="true">$</span>
-                  <div>
-                    <p>OFFER FROM MAYA</p>
-                    <h3>$40.00 <small>USD</small></h3>
-                  </div>
-                  <span className={`offer-status ${offerStatus}`}>
-                    {offerStatus === "pending" && "Pending"}
-                    {offerStatus === "accepted" && "Accepted"}
-                    {offerStatus === "countering" && "Counter drafted"}
-                    {offerStatus === "countered" && "Counter sent"}
-                  </span>
-                </div>
-                <div className="offer-meetup">
-                  <span aria-hidden="true">⌖</span>
-                  <div>
-                    <strong>Russell Union</strong>
-                    <small>Wednesday · 2:30 PM</small>
-                  </div>
-                </div>
-                {offerStatus === "pending" ? (
-                  <div className="offer-actions">
-                    <button
-                      type="button"
-                      className="accept-offer"
-                      onClick={() => setOfferStatus("accepted")}
-                    >
-                      Accept offer
-                    </button>
-                    <button
-                      type="button"
-                      className="counter-offer"
-                      onClick={() => {
-                        setDraft("Would you consider $45?");
-                        setOfferStatus("countering");
-                      }}
-                    >
-                      Counter
-                    </button>
-                  </div>
-                ) : (
-                  <p className="offer-feedback" role="status">
-                    {offerStatus === "accepted" && "You accepted Maya's offer."}
-                    {offerStatus === "countering" && "Your counter is ready to send below."}
-                    {offerStatus === "countered" && "Your counteroffer was sent."}
-                  </p>
-                )}
-              </article>
             </div>
 
             <form className="message-composer" onSubmit={handleSend}>
