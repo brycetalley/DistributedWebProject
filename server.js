@@ -9,6 +9,8 @@ const mysql = require("mysql2");
 // Hashing is a one way process to turn text to unique string.
 const bcrypt = require("bcryptjs");
 
+// SCALABILITY: connection pool. Keeps up to 10 database connections open and
+// reuses them, instead of opening a brand new connection for every request.
 const db = mysql.createPool({
   host: "127.0.0.1",
   port: 3306,
@@ -43,7 +45,7 @@ app.use((req, res, next) => {
 // After "npm run build" in GSU-Marketplace-App, this serves the React app from the same server
 app.use(express.static(path.join(__dirname, "GSU-Marketplace-App", "dist")));
 
-// Every query uses ? placeholders. mysql2 fills them in safely,
+// SECURITY: every query uses ? placeholders. mysql2 fills them in safely,
 // so a ' in someone's input can't break the SQL (no SQL injection).
 
 // Small helper: sends a 500 error and logs it
@@ -76,6 +78,7 @@ app.post("/api/signup", async (req, res) => {
   const emailValue = email.trim().toLowerCase();
 
   try {
+    // SECURITY: passwords are hashed with bcrypt, never stored as plain text
     const passwordHash = await bcrypt.hash(password, 10);
 
     db.query(
@@ -129,16 +132,24 @@ app.post("/api/login", (req, res) => {
 
 /* =========================== ITEMS =========================== */
 
-// All items still for sale (Marketplace page), newest first
+// All items still for sale (Marketplace page), newest first.
+// SCALABILITY: pagination. Sends 20 items at a time instead of the whole table.
+//   /api/items          -> page 1 (items 1-20)
+//   /api/items?page=2   -> page 2 (items 21-40)
 app.get("/api/items", (req, res) => {
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const pageSize = 20;
+  const offset = (page - 1) * pageSize;
+
   const sql = `
     SELECT items.*, users.name AS seller_name
     FROM items
     JOIN users ON users.id = items.seller_id
     WHERE items.buyer_id IS NULL
-    ORDER BY items.created_at DESC, items.id DESC`;
+    ORDER BY items.created_at DESC, items.id DESC
+    LIMIT ? OFFSET ?`;
 
-  db.query(sql, (err, rows) => {
+  db.query(sql, [pageSize, offset], (err, rows) => {
     if (err) return serverError(res, err, "Could not load items");
     return res.json(rows);
   });
@@ -199,6 +210,24 @@ app.post("/api/items/:id/buy", (req, res) => {
     }
     return res.json({ message: "Item bought!" });
   });
+});
+
+// Delete a listing. Only the seller can delete it, and only while it's unsold.
+app.delete("/api/items/:id", (req, res) => {
+  const { sellerId } = req.body || {};
+  if (!sellerId) return res.status(400).json({ error: "sellerId is required" });
+
+  db.query(
+    "DELETE FROM items WHERE id = ? AND seller_id = ? AND buyer_id IS NULL",
+    [req.params.id, sellerId],
+    (err, result) => {
+      if (err) return serverError(res, err, "Could not delete item");
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ error: "Item not found, already sold, or not yours" });
+      }
+      return res.json({ message: "Item deleted" });
+    },
+  );
 });
 
 // Items a user is selling

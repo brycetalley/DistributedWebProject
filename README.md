@@ -71,10 +71,11 @@ The server runs at http://localhost:3001. Send and receive JSON.
 |---|---|---|---|
 | POST | `/api/signup` | Create an account | `name, email, password` |
 | POST | `/api/login` | Log in, returns `id, name, email` | `email, password` |
-| GET | `/api/items` | All items for sale | |
+| GET | `/api/items?page=1` | Items for sale, 20 per page | |
 | GET | `/api/items/:id` | One item | |
 | POST | `/api/items` | Sell an item | `sellerId, title, price, description, category, itemCondition, location, imageUrl` |
 | POST | `/api/items/:id/buy` | Buy an item | `buyerId` |
+| DELETE | `/api/items/:id` | Delete your own unsold item | `sellerId` |
 | GET | `/api/users/:id/items` | Items a user is selling | |
 | GET | `/api/users/:id/purchases` | Items a user bought | |
 | GET | `/api/users/:id/chats` | A user's list of chats | |
@@ -93,4 +94,20 @@ const res = await fetch("http://localhost:3001/api/login", {
 const data = await res.json();
 ```
 
-Passwords are hashed with bcryptjs (10 rounds) and every query uses `?` placeholders to block SQL injection.
+## For the demo
+
+**CRUD**
+- Create: sign up, sell an item, send a message, leave a review (`INSERT`)
+- Read: Marketplace items, chats, reviews (`SELECT`)
+- Update: buy an item (`UPDATE items SET buyer_id = ...`)
+- Delete: delete your own listing (`DELETE FROM items ...`)
+
+**JOIN:** the Marketplace query joins `items` with `users` to show each seller's name.
+
+**Security** (search `SECURITY` in server.js)
+1. Passwords are hashed with bcrypt, never saved as plain text
+2. Every query uses `?` placeholders, which blocks SQL injection
+
+**Scalability** (search `SCALABILITY` in server.js)
+1. Connection pool: reuses up to 10 database connections instead of opening a new one per request
+2. Pagination: the Marketplace loads 20 items at a time (`LIMIT 20 OFFSET ...`) instead of the whole table

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import EagleMarketTitle from "./assets/EagleMarketTitle.png";
 import GusCircLogo from "./assets/GusCircLogo.png";
 import "./assets/Sellpage.css";
@@ -13,7 +13,36 @@ const categories = [
   "Outdoors",
 ];
 
-const listings = [
+const API_URL = "http://localhost:3001/api";
+
+// Picture and color for each category (the database only stores the category name)
+const categoryArt = {
+  Textbooks: { art: "📚", artClass: "book-art" },
+  "Home & living": { art: "🧊", artClass: "fridge-art" },
+  Electronics: { art: "💻", artClass: "laptop-art" },
+  Tickets: { art: "🎟️", artClass: "ticket-art" },
+  Apparel: { art: "🧥", artClass: "hoodie-art" },
+  Outdoors: { art: "🚲", artClass: "bike-art" },
+};
+
+// Turns a row from the database into the shape the listing cards use
+function toListing(item) {
+  const look = categoryArt[item.category] || { art: "📦", artClass: "book-art" };
+  return {
+    id: item.id,
+    sellerId: item.seller_id,
+    title: item.title,
+    category: item.category,
+    price: Number(item.price),
+    condition: item.item_condition,
+    location: item.location,
+    art: look.art,
+    artClass: look.artClass,
+  };
+}
+
+// Example listings, only shown if the server isn't running
+const demoListings = [
   {
     id: 1,
     title: "Calculus: Early Transcendentals",
@@ -79,6 +108,46 @@ const listings = [
 function SellPage({ onLogin, onNavigate }) {
   const [activeCategory, setActiveCategory] = useState("All items");
   const [search, setSearch] = useState("");
+  const [listings, setListings] = useState(demoListings);
+
+  // The logged-in user's id (saved by Login.jsx). 0 means guest / not logged in.
+  const currentUserId = Number(localStorage.getItem("userId")) || 0;
+
+  // Load the items for sale from the database when the page opens
+  useEffect(() => {
+    fetch(`${API_URL}/items`)
+      .then((response) => response.json())
+      .then((items) => setListings(items.map(toListing)))
+      .catch(() => {
+        // Server not running: keep showing the example listings
+      });
+  }, []);
+
+  // Delete one of your own listings
+  const handleDelete = async (listing) => {
+    if (!window.confirm(`Delete "${listing.title}"? This can't be undone.`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/items/${listing.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sellerId: currentUserId }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.error || "Could not delete item.");
+        return;
+      }
+
+      // Remove the card from the page
+      setListings((current) => current.filter((item) => item.id !== listing.id));
+    } catch {
+      alert("Can't reach the server. Is node server.js running?");
+    }
+  };
 
   const visibleListings = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -94,7 +163,7 @@ function SellPage({ onLogin, onNavigate }) {
 
       return matchesCategory && matchesSearch;
     });
-  }, [activeCategory, search]);
+  }, [activeCategory, search, listings]);
 
   return (
     <main className="marketplace">
@@ -218,9 +287,21 @@ function SellPage({ onLogin, onNavigate }) {
                       ${listing.price}
                       <span> USD</span>
                     </p>
-                    <button className="message-button" type="button">
-                      View item <span aria-hidden="true">↗</span>
-                    </button>
+                    <div className="listing-actions">
+                      {/* Delete only shows on your own listings */}
+                      {currentUserId !== 0 && listing.sellerId === currentUserId && (
+                        <button
+                          className="delete-button"
+                          type="button"
+                          onClick={() => handleDelete(listing)}
+                        >
+                          Delete
+                        </button>
+                      )}
+                      <button className="message-button" type="button">
+                        View item <span aria-hidden="true">↗</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>

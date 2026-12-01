@@ -12,7 +12,7 @@ function Login({ onContinue }){
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -29,16 +29,38 @@ function Login({ onContinue }){
       return;
     }
 
-    localStorage.setItem("userRole", "user");
-    localStorage.setItem("userEmail", trimmedEmail);
-    alert(`Welcome back, ${trimmedEmail}!`);
-    onContinue();
+    // Check the email and password against the database (server.js /api/login)
+    try {
+      const response = await fetch("http://localhost:3001/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmedEmail, password }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Could not log in.");
+        return;
+      }
+
+      // Remember who is logged in so other pages know (like which items are yours)
+      localStorage.setItem("userRole", "user");
+      localStorage.setItem("userId", data.id);
+      localStorage.setItem("userName", data.name);
+      localStorage.setItem("userEmail", data.email);
+      alert(`Welcome back, ${data.name}!`);
+      onContinue();
+    } catch {
+      setError("Can't reach the server. Is node server.js running?");
+    }
   };
 
   const handleGuestLogin = () => {
     setError("");
     localStorage.setItem("userRole", "guest");
     localStorage.removeItem("userEmail");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
     alert("Continuing as Guest");
     onContinue();
   };

@@ -812,3 +812,27 @@ a {
     padding: 18px;
   }
 }
+
+/* Delete button on your own listings */
+.listing-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.delete-button {
+  min-height: 31px;
+  padding: 0 11px;
+  border: 1px solid #f1c9c4;
+  border-radius: 4px;
+  background: #fff;
+  color: #b3362b;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.delete-button:hover {
+  border-color: #b3362b;
+  background: #fdf1ef;
+}

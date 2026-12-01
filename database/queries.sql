@@ -16,7 +16,8 @@ SELECT items.*, users.name AS seller_name
 FROM items
 JOIN users ON users.id = items.seller_id
 WHERE items.buyer_id IS NULL
-ORDER BY items.created_at DESC, items.id DESC;
+ORDER BY items.created_at DESC, items.id DESC
+LIMIT ? OFFSET ?;   -- pagination: 20 per page (page 2 = OFFSET 20)
 
 -- 4. One item ("View item")
 SELECT items.*, users.name AS seller_name
@@ -31,6 +32,9 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 -- 6. Buy an item (only works if nobody bought it yet and it isn't your own)
 UPDATE items SET buyer_id = ?, sold_at = NOW()
 WHERE id = ? AND buyer_id IS NULL AND seller_id <> ?;
+
+-- 6b. Delete a listing (only the seller, only if unsold)
+DELETE FROM items WHERE id = ? AND seller_id = ? AND buyer_id IS NULL;
 
 -- 7. Items a user is selling
 SELECT * FROM items WHERE seller_id = ? ORDER BY created_at DESC;
